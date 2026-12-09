@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.1
+
+- Added Foundry VTT v13 (verified 13.351) and Cyberpunk RED Core 0.93.0 compatibility while preserving Foundry v12 support.
+- Added **Simple Calendar Reborn** (`foundryvtt-simple-calendar-reborn` v2.5.4) detection alongside legacy Simple Calendar so **WORLD TIME** chat stamps work on Foundry v13.
+- Updated `ChatMessage.create` calls to use `CONST.CHAT_MESSAGE_STYLES` (`style`) on v12/v13 instead of deprecated `CONST.CHAT_MESSAGE_TYPES` (`type`), and switched the deposit button listener to `renderChatMessageHTML` on Foundry v13+ (with v12 `renderChatMessage` fallback).
+- Migrated Messenger, Public Network Composer, Emergency Response Rules, Manage Player Contacts, and confirmation dialogs to `DialogV2` (with v12 fallback), added in-body button/Enter guards, viewport top clamping, scrollable `.dialog-content` panes, and fixed v13 checkbox rendering.
+- Passed through Diner Manager's `foodMonthly` field when inspecting custom food lifestyles.
+- Updated `module.json` to recommend `foundryvtt-simple-calendar-reborn` (v2.5.4) with no restrictive `maximum` cap.
+- Added recommended Simple Calendar Reborn/Simple Best Practices to README.md
+
 ## 1.9.0
 
 - Promoted v1.9.0-beta.2 to stable after live GM and player validation in Foundry VTT 12.343.
