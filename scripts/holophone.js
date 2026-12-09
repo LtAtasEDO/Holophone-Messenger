@@ -1,10 +1,10 @@
 const MODULE_ID = "holophone";
-const MODULE_VERSION = "1.9.0";
+const MODULE_VERSION = "1.9.1";
 const PREF_FLAG = "icMessengerPrefs.v2";
 const RECEIPT_FLAG = "transactionReceipts";
 const PLAYER_CONTACT_FLAG = "playerContactBook.v1";
 const GM_CONTACT_DIRECTORY_SETTING = "gmContactDirectory";
-const SIMPLE_CALENDAR_MODULE_ID = "foundryvtt-simple-calendar";
+const SIMPLE_CALENDAR_MODULE_IDS = ["foundryvtt-simple-calendar-reborn", "foundryvtt-simple-calendar"];
 const MAX_PLAYER_CONTACTS = 100;
 const ERA_2045 = "#e64539";
 const ERA_2077 = "#00fff7";
@@ -306,7 +306,7 @@ function networkIdentity(era2045 = game.settings.get(MODULE_ID, "era2045")) {
 
 function simpleCalendarIsActive() {
   return Boolean(
-    game.modules.get(SIMPLE_CALENDAR_MODULE_ID)?.active
+    SIMPLE_CALENDAR_MODULE_IDS.some((id) => game.modules.get(id)?.active)
     && globalThis.SimpleCalendar?.api
   );
 }
@@ -886,7 +886,7 @@ function inspectLifestyle(actor) {
   try {
     const dinerResult = game.dinerManager?.inspectLifestyle?.(actor);
     if (dinerResult && Number.isFinite(Number(dinerResult.totalMonthly))) {
-      const foodMonthly = Math.max(0, Number(dinerResult.foodTier?.monthly ?? 0) || 0);
+      const foodMonthly = Math.max(0, Number(dinerResult.foodMonthly ?? dinerResult.foodTier?.monthly ?? 0) || 0);
       const normalizedDinerResult = {
         ...dinerResult,
         foodMonthly,
@@ -1031,7 +1031,8 @@ async function adjustWealth(actor, delta, reason = "Messenger Transaction") {
 function bindDepositHandler() {
   if (game._holophoneDepositVersion === MODULE_VERSION) return;
 
-  Hooks.on("renderChatMessage", (message, html) => {
+  const chatRenderHook = Number(game.release?.generation ?? 12) >= 13 ? "renderChatMessageHTML" : "renderChatMessage";
+  Hooks.on(chatRenderHook, (message, html) => {
     const root = html?.[0] ?? html;
     const button = root?.querySelector?.(".holophone-deposit");
     if (!button || button.dataset.holophoneBound === "1") return;
@@ -1150,6 +1151,21 @@ function messengerCard({
     </div>`;
 }
 
+function chatMessageStyleField(kind) {
+  const styles = CONST.CHAT_MESSAGE_STYLES;
+  if (styles) {
+    if (kind === "IC") return { style: styles.IC };
+    if (kind === "OOC") return { style: styles.OOC };
+    return {};
+  }
+  const types = CONST.CHAT_MESSAGE_TYPES;
+  if (!types) return {};
+  if (kind === "IC") return { type: types.IC };
+  if (kind === "OOC") return { type: types.OOC };
+  if (kind === "ROLL") return { type: types.ROLL };
+  return {};
+}
+
 async function postUnavailableNumber(contacts = []) {
   const era2045 = game.settings.get(MODULE_ID, "era2045");
   const identity = networkIdentity(era2045);
@@ -1166,7 +1182,7 @@ async function postUnavailableNumber(contacts = []) {
       clock
     }),
     speaker: ChatMessage.getSpeaker({ scene: canvas.scene, alias: identity.name }),
-    type: CONST.CHAT_MESSAGE_TYPES.OOC,
+    ...chatMessageStyleField("OOC"),
     whisper,
     flags: {
       [MODULE_ID]: {
@@ -1192,7 +1208,7 @@ async function postNetworkBroadcast({ headline = "", message = "" } = {}) {
   await ChatMessage.create({
     content: networkCard({ headline, message: body, era2045, clock }),
     speaker: ChatMessage.getSpeaker({ scene: canvas.scene, alias: identity.name }),
-    type: CONST.CHAT_MESSAGE_TYPES.OOC,
+    ...chatMessageStyleField("OOC"),
     flags: {
       [MODULE_ID]: {
         networkBroadcast: {
@@ -1240,14 +1256,13 @@ async function openNetworkComposer() {
   let dialog = null;
   let busy = false;
   let eraHook = null;
-  dialog = new Dialog({
+  dialog = openHolophoneDialog({
     title: `Compose ${identity.name} Broadcast`,
     content,
-    buttons: {},
-    render: (html) => {
-      const app = html[0].closest(".app");
-      applyDialogTheme(app, undefined, "network");
-      const root = html[0].querySelector(".holophone-network-shell");
+    kind: "network",
+    width: 560,
+    onRender: (app) => {
+      const root = app.querySelector(".holophone-network-shell");
       const headline = root.querySelector(".holophone-broadcast-headline");
       const message = root.querySelector(".holophone-broadcast-message");
       const postButton = root.querySelector(".holophone-post-network");
@@ -1287,12 +1302,10 @@ async function openNetworkComposer() {
       Hooks.on("holophone-era2045-changed", eraHook);
       message.focus();
     },
-    close: () => {
+    onClose: () => {
       if (eraHook) Hooks.off("holophone-era2045-changed", eraHook);
     }
-  }, { width: 560, height: "auto", resizable: true });
-
-  dialog.render(true);
+  });
   return dialog;
 }
 
@@ -1402,14 +1415,13 @@ async function openResponseRules() {
 
   let dialog = null;
   let busy = false;
-  dialog = new Dialog({
+  dialog = openHolophoneDialog({
     title: "Emergency Response Rules",
     content,
-    buttons: {},
-    render: (html) => {
-      const app = html[0].closest(".app");
-      applyDialogTheme(app, undefined, "rules");
-      const root = html[0].querySelector(".holophone-rules-shell");
+    kind: "rules",
+    width: 700,
+    onRender: (app) => {
+      const root = app.querySelector(".holophone-rules-shell");
       const saveButton = root.querySelector(".holophone-save-response");
       const resetButton = root.querySelector(".holophone-reset-response");
 
@@ -1444,12 +1456,9 @@ async function openResponseRules() {
 
       saveButton.addEventListener("click", save);
       resetButton.addEventListener("click", async () => {
-        const confirmed = await Dialog.confirm({
+        const confirmed = await confirmHolophoneAction({
           title: "Restore Emergency Response Defaults?",
-          content: "<p>This restores the v1.7.1 response formulas and the Silver/Executive tier rows.</p>",
-          yes: () => true,
-          no: () => false,
-          defaultYes: false
+          content: "<p>This restores the v1.7.1 response formulas and the Silver/Executive tier rows.</p>"
         });
         if (!confirmed) return;
         await game.settings.set(MODULE_ID, "responseRules", duplicate(DEFAULT_RESPONSE_RULES));
@@ -1460,9 +1469,7 @@ async function openResponseRules() {
         if ((event.ctrlKey || event.metaKey) && event.key === "Enter") save();
       });
     }
-  }, { width: 700, height: "auto", resizable: true });
-
-  dialog.render(true);
+  });
   return dialog;
 }
 
@@ -1486,7 +1493,7 @@ async function callREO(actor) {
       ? `${REO_CALL_FEE}eb deducted — lifestyle check disabled`
       : `${REO_CALL_FEE}eb deducted`;
 
-  const confirmed = await Dialog.confirm({
+  const confirmed = await confirmHolophoneAction({
     title: "Call R.E.O. Meatwagon?",
     content: `
       <div class="holophone-confirm">
@@ -1498,10 +1505,7 @@ async function callREO(actor) {
           : `<p><b>Food + housing:</b> ${lifestyleTotal}eb/month</p>`}
         <p><b>Holophone call fee:</b> ${waived ? "Free" : `${REO_CALL_FEE}eb`}</p>
         <p class="holophone-muted">Membership, Cash Call, transport, and treatment charges remain governed by the R.E.O. policy terms.</p>
-      </div>`,
-    yes: () => true,
-    no: () => false,
-    defaultYes: false
+      </div>`
   });
   if (!confirmed) return false;
 
@@ -1520,7 +1524,7 @@ async function callREO(actor) {
       clock
     }),
     speaker: emergencySpeaker(actor),
-    type: CONST.CHAT_MESSAGE_TYPES.ROLL,
+    ...chatMessageStyleField("ROLL"),
     rolls: [roll],
     flags: {
       [MODULE_ID]: {
@@ -1553,17 +1557,14 @@ async function callTrauma(actor) {
   const response = resolveResponseFormula("trauma", membership);
   const formula = response.formula;
 
-  const confirmed = await Dialog.confirm({
+  const confirmed = await confirmHolophoneAction({
     title: "Call Trauma Team?",
     content: `
       <div class="holophone-confirm">
         <p><b>Caller:</b> ${esc(actor.name)}</p>
         <p><b>Membership:</b> ${esc(membership.tier)}</p>
         <p><b>Response:</b> ${esc(formula)} Rounds</p>
-      </div>`,
-    yes: () => true,
-    no: () => false,
-    defaultYes: false
+      </div>`
   });
   if (!confirmed) return false;
 
@@ -1581,7 +1582,7 @@ async function callTrauma(actor) {
       clock
     }),
     speaker: emergencySpeaker(actor),
-    type: CONST.CHAT_MESSAGE_TYPES.ROLL,
+    ...chatMessageStyleField("ROLL"),
     rolls: [roll],
     flags: {
       [MODULE_ID]: {
@@ -1942,14 +1943,13 @@ async function openContactManager() {
   let busy = false;
   let npcAPI = null;
   let pcAPI = null;
-  dialog = new Dialog({
+  dialog = openHolophoneDialog({
     title: "Manage Player Contacts",
     content,
-    buttons: {},
-    render: (html) => {
-      const app = html[0].closest(".app");
-      applyDialogTheme(app, undefined, "contacts");
-      const root = html[0].querySelector(".holophone-contact-manager-shell");
+    kind: "contacts",
+    width: 680,
+    onRender: (app) => {
+      const root = app.querySelector(".holophone-contact-manager-shell");
       const aliasInput = root.querySelector(".holophone-contact-alias");
       const targetSelect = root.querySelector(".holophone-contact-target");
       const grantButton = root.querySelector(".holophone-grant-contact");
@@ -2046,13 +2046,11 @@ async function openContactManager() {
         if ((event.ctrlKey || event.metaKey) && event.key === "Enter") grant();
       });
     },
-    close: () => {
+    onClose: () => {
       npcAPI?.destroy();
       pcAPI?.destroy();
     }
-  }, { width: 680, height: "auto", resizable: true });
-
-  dialog.render(true);
+  });
   return dialog;
 }
 
@@ -2092,6 +2090,99 @@ function applyDialogTheme(app, era2045 = game.settings.get(MODULE_ID, "era2045")
     else if (dialogKind === "rules") title.textContent = "Emergency Response Rules";
     else title.textContent = `${era2045 ? "Agent" : "Holophone"} Messenger`;
   }
+}
+
+function openHolophoneDialog({
+  title,
+  content,
+  kind = "messenger",
+  width = 760,
+  resizable = true,
+  onRender = null,
+  onClose = null
+}) {
+  const DialogV2 = foundry?.applications?.api?.DialogV2;
+
+  const guardButtons = (root) => {
+    for (const btn of root.querySelectorAll("button:not([type])")) btn.type = "button";
+  };
+
+  if (DialogV2) {
+    const dlg = new DialogV2({
+      window: { title, resizable },
+      content,
+      buttons: [{ action: "close", label: "Close" }],
+      position: {
+        width: Math.min(Number(width) || 760, Math.max(520, window.innerWidth - 28)),
+        height: "auto"
+      },
+      classes: ["holophone-dialog"]
+    });
+    dlg.addEventListener("render", () => {
+      const el = dlg.element;
+      if (!el) return;
+      applyDialogTheme(el, undefined, kind);
+      const area = el.querySelector(".dialog-content") ?? el;
+      guardButtons(area);
+      if (!area.dataset.holophoneGuarded) {
+        area.dataset.holophoneGuarded = "1";
+        area.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" && event.target?.tagName === "INPUT" && !(event.ctrlKey || event.metaKey)) {
+            event.preventDefault();
+          }
+        });
+        const observer = new MutationObserver(() => guardButtons(area));
+        observer.observe(area, { childList: true, subtree: true });
+        el._holophoneBtnObserver?.disconnect?.();
+        el._holophoneBtnObserver = observer;
+      }
+      onRender?.(el, dlg);
+      requestAnimationFrame(() => {
+        if (!dlg.element) return;
+        const rect = dlg.element.getBoundingClientRect();
+        if (rect.top < 12) dlg.element.style.top = "12px";
+      });
+    });
+    dlg.addEventListener("close", () => {
+      try { dlg.element?._holophoneBtnObserver?.disconnect?.(); } catch {}
+      onClose?.();
+    });
+    dlg.render({ force: true });
+    return dlg;
+  }
+
+  const dlg = new Dialog({
+    title,
+    content,
+    buttons: {},
+    render: (html) => {
+      const app = html[0].closest(".app") ?? html[0];
+      applyDialogTheme(app, undefined, kind);
+      onRender?.(app, dlg);
+    },
+    close: () => onClose?.()
+  }, { width, height: "auto", resizable });
+  dlg.render(true);
+  return dlg;
+}
+
+async function confirmHolophoneAction({ title, content }) {
+  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  if (DialogV2?.confirm) {
+    return Boolean(await DialogV2.confirm({
+      window: { title },
+      content,
+      yes: { default: false },
+      rejectClose: false
+    }));
+  }
+  return Boolean(await Dialog.confirm({
+    title,
+    content,
+    yes: () => true,
+    no: () => false,
+    defaultYes: false
+  }));
 }
 
 function refreshOpenDialogThemes(era2045) {
@@ -2229,14 +2320,13 @@ async function openMessenger(input = null) {
   let busy = false;
   const cleanup = [];
 
-  dialog = new Dialog({
+  dialog = openHolophoneDialog({
     title: `${currentTerm()} Messenger`,
     content,
-    buttons: {},
-    render: (html) => {
-      const app = html[0].closest(".app");
-      applyDialogTheme(app, undefined, "messenger");
-      const root = html[0].querySelector(".holophone-shell");
+    kind: "messenger",
+    width: 760,
+    onRender: (app) => {
+      const root = app.querySelector(".holophone-shell");
       const query = (selector) => root.querySelector(selector);
 
       const fromAPI = wirePicker(root, "From", { onChange: updateEmergencyStatus, contactBook });
@@ -2546,7 +2636,7 @@ async function openMessenger(input = null) {
         await ChatMessage.create({
           content: chatContent,
           speaker,
-          type: CONST.CHAT_MESSAGE_TYPES.IC,
+          ...chatMessageStyleField("IC"),
           whisper: whisperIds,
           flags: {
             [MODULE_ID]: {
@@ -2618,7 +2708,7 @@ async function openMessenger(input = null) {
       updateEmergencyStatus();
       updateNetworkLabels();
     },
-    close: () => {
+    onClose: () => {
       for (const fn of cleanup) fn();
       if (eraHook) Hooks.off("holophone-era2045-changed", eraHook);
       if (emergencyRulesHook) Hooks.off("holophone-skipLifestyleChecks-changed", emergencyRulesHook);
@@ -2626,9 +2716,7 @@ async function openMessenger(input = null) {
       if (playerContactHook) Hooks.off("updateUser", playerContactHook);
       if (gmContactDirectoryHook) Hooks.off("holophone-gmContactDirectory-changed", gmContactDirectoryHook);
     }
-  }, { width: 760, height: "auto", resizable: true });
-
-  dialog.render(true);
+  });
   return dialog;
 }
 
