@@ -1,6 +1,24 @@
 # Holophone/Agent Messenger for use with Cyberpunk RED
 
-A Foundry VTT 12 module for Cyberpunk RED v0.92.1+ that converts the Holophone/Agent Messenger macros into one player- and GM-aware interface.
+A Foundry VTT 12-13 module for Cyberpunk RED v0.92.1+ that converts the Holophone/Agent Messenger macros into one player- and GM-aware interface.
+
+## Compatibility
+
+Foundry VTT **12-13** (verified **13.351**); Cyberpunk RED **0.92.1-0.93.0** (verified **0.93.0**).
+
+| Recommended module | Minimum | Verified | Maximum |
+| --- | --- | --- | --- |
+| Simple Calendar | 2.4.17 | 2.4.18 | 2.4.18 |
+| Simple Calendar Reborn | 2.5.4 | 2.5.4 | N/A |
+| Monk's Active Tile Triggers | 12.01 | 13.06 | 13.06 |
+
+These integrations remain optional. Clickable item inspection has been live-validated by the GM/player.
+
+## Simple Calendar Reborn and Simple Calendar Best Practices
+
+It is reccomended if using Foundry v12 then use Simple Calendar 2.4.17 - 2.4.18. If using Foundry v13, disable Simple Calendar and enable Simple Calendar Reborn 2.5.4. If both Simple Calendar 2.4.18 and Simple Calendar Reborn 2.5.4 are active at the same time. The legacy 2.4.18 module may/will (depending on module setup) throwing all of the `e.find is not a function (getSceneControlButtons)` and `cannot read properties of undefined (reading 'find') (createJournalDirectory)` crashes—and because both write to `window.SimpleCalendar`, leaving the old one enabled can overwrite Reborn's API.
+
+If both modules are required to be activated. Verify upon loading by pressing F12 Console and confirm there are no `[Detected 1 package: foundrvtt-simple-calendar(2.4.18)]` errors and that Simple Calendar Reborn's main window opens normally. 
 
 ## Features
 
