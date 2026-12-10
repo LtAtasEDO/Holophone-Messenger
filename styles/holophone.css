@@ -542,7 +542,7 @@
 }
 
 .holophone-chat-kicker {
-  color: #ffdd00;
+  color: var(--holophone-hover, #ffdd00);
   font-size: 10px;
   font-weight: 950;
   letter-spacing: 0.12em;
@@ -592,7 +592,7 @@
 }
 
 .holophone-chat-clock-source {
-  color: #ffdd00;
+  color: var(--holophone-hover, #ffdd00);
   font-weight: 900;
   letter-spacing: 0.08em;
 }
@@ -695,7 +695,7 @@
 }
 
 .holophone-message-route span {
-  color: #ffdd00;
+  color: var(--holophone-hover, #ffdd00);
   font-weight: 900;
   letter-spacing: 0.08em;
 }
@@ -721,8 +721,8 @@
 }
 
 .holophone-message-tag.is-private {
-  color: #ffdd00;
-  border-color: #ffdd00;
+  color: var(--holophone-hover, #ffdd00);
+  border-color: var(--holophone-hover, #ffdd00);
 }
 
 .holophone-message-tag.is-transaction {
@@ -1212,4 +1212,194 @@
 .holophone-check input[type="checkbox"]::after {
   display: none !important;
   content: none !important;
+}
+
+
+/* -------------------------------------------------------------------------
+ * v1.9.2 — 2045 RED Neutral Dark Slate / Crimson / Steel-Grey Palette
+ * ---------------------------------------------------------------------- */
+.holophone-dialog[data-holophone-era="2045"] {
+  --holophone-accent: #e64539;
+  --holophone-hover: #b4babe;
+  --holophone-bg: #0f1519;
+  --holophone-panel: #1b1f21;
+  --holophone-raised: #23282b;
+  --holophone-text: #e7edef;
+  --holophone-muted: #a6adb1;
+  --holophone-line: #3a4145;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .window-header {
+  background: #0b1013 !important;
+  border-color: #3a4145 !important;
+  box-shadow: inset 0 3px 0 #e64539;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .window-content {
+  background-color: #0f1519 !important;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px) !important;
+  background-size: 20px 20px !important;
+  border-color: #3a4145 !important;
+  box-shadow: none;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-header {
+  background: #1b1f21;
+  border-color: #3a4145;
+  border-top-color: #e64539;
+  border-left-color: #888888;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-logo {
+  color: #0d1113;
+  background: #e64539;
+  box-shadow: 4px 4px 0 #0b1013;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-brand-kicker,
+.holophone-dialog[data-holophone-era="2045"] .holophone-mode-chip {
+  color: #b4babe;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-mode-chip {
+  background: #0b1013;
+  border-color: #888888;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-card,
+.holophone-dialog[data-holophone-era="2045"] .holophone-emergency-panel,
+.holophone-dialog[data-holophone-era="2045"] .holophone-network-panel {
+  background: #1b1f21;
+  border-color: #3a4145;
+  border-left-color: #e64539;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-section-title {
+  color: #0d1113;
+  background: #e64539;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-service,
+.holophone-dialog[data-holophone-era="2045"] .holophone-check,
+.holophone-dialog[data-holophone-era="2045"] .holophone-tier-rule {
+  background: #0b1013;
+  border-color: #3a4145;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-shell input,
+.holophone-dialog[data-holophone-era="2045"] .holophone-shell select,
+.holophone-dialog[data-holophone-era="2045"] .holophone-shell textarea,
+.holophone-dialog[data-holophone-era="2045"] .holophone-pick-display {
+  background: #0b1013 !important;
+  border-color: #3a4145 !important;
+  color: #e7edef !important;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-pick-menu {
+  background: #0b1013;
+  border-color: #888888;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-pick-heading {
+  color: #0d1113;
+  background: #888888;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-pick-item {
+  background: #1b1f21 !important;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-pick-item:hover,
+.holophone-dialog[data-holophone-era="2045"] .holophone-pick-item.selected {
+  color: #e64539 !important;
+  background: #23282b !important;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-chip {
+  background: #0b1013;
+  border-color: #888888;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-btn {
+  background: #1b1f21 !important;
+  color: #e64539 !important;
+  border-color: #3a4145 !important;
+  border-left: 2px solid #888888 !important;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-btn:hover:not([disabled]),
+.holophone-dialog[data-holophone-era="2045"] .holophone-btn:focus:not([disabled]) {
+  color: #0d1113 !important;
+  background: #888888 !important;
+  border-color: #888888 !important;
+  box-shadow: none !important;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-send {
+  color: #0d1113 !important;
+  background: #e64539 !important;
+  border: 0 !important;
+  border-left: 7px solid #888888 !important;
+}
+
+.holophone-dialog[data-holophone-era="2045"] .holophone-send:hover:not([disabled]) {
+  color: #0d1113 !important;
+  background: #b4babe !important;
+}
+
+/* 2045 RED Chat Cards (Agent Direct Messages, Ziggurat Broadcasts, Emergency, Deposits) */
+.holophone-chat-card[data-holophone-era="2045"] {
+  --holophone-accent: #e64539;
+  --holophone-hover: #b4babe;
+  color: #e7edef;
+  background: #0f1519;
+  border-color: #888888;
+  border-left-color: #e64539;
+}
+
+.holophone-chat-card[data-holophone-era="2045"] .holophone-chat-grid span,
+.holophone-chat-card[data-holophone-era="2045"] .holophone-chat-note,
+.holophone-chat-card[data-holophone-era="2045"] .holophone-network-footer,
+.holophone-chat-card[data-holophone-era="2045"] .holophone-message-route,
+.holophone-chat-card[data-holophone-era="2045"] .holophone-chat-clock {
+  color: #a6adb1;
+}
+
+.holophone-chat-card[data-holophone-era="2045"] .holophone-network-body {
+  color: #e7edef;
+  background: #1b1f21;
+  border-left-color: #e64539;
+}
+
+.holophone-chat-card[data-holophone-era="2045"] .holophone-message-tag {
+  color: #b4babe;
+  background: #1b1f21;
+  border-color: #888888;
+}
+
+.holophone-chat-card[data-holophone-era="2045"] .holophone-message-tag.is-private {
+  color: #e64539;
+  border-color: #e64539;
+}
+
+.holophone-chat-card[data-holophone-era="2045"] .holophone-message-tag.is-transaction {
+  color: #0d1113;
+  background: #e64539;
+  border-color: #e64539;
+}
+
+.holophone-chat-card[data-holophone-era="2045"] button {
+  color: #e64539 !important;
+  background: #1b1f21 !important;
+  border-color: #888888 !important;
+  border-left: 2px solid #e64539 !important;
+}
+
+.holophone-chat-card[data-holophone-era="2045"] button:hover:not([disabled]) {
+  color: #0d1113 !important;
+  background: #888888 !important;
+  border-color: #888888 !important;
+  box-shadow: none !important;
 }
