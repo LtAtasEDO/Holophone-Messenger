@@ -8,17 +8,19 @@ Foundry VTT **12-13** (verified **13.351**); Cyberpunk RED **0.92.1-0.93.0** (ve
 
 | Recommended module | Minimum | Verified | Maximum |
 | --- | --- | --- | --- |
-| Simple Calendar | 2.4.17 | 2.4.18 | 2.4.18 |
-| Simple Calendar Reborn | 2.5.4 | 2.5.4 | N/A |
-| Monk's Active Tile Triggers | 12.01 | 13.06 | 13.06 |
+| Simple Calendar (Foundry v12) | 2.4.17 | 2.4.18 | 2.4.18 |
+| Simple Calendar Reborn (Foundry v13) | 2.5.4 | 2.5.4 | — |
 
-These integrations remain optional. Clickable item inspection has been live-validated by the GM/player.
+Both calendar integrations remain optional. Without Simple Calendar, Holophone automatically falls back to **LOCAL TIME** chat stamps.
 
 ## Simple Calendar Reborn and Simple Calendar Best Practices
 
-It is reccomended if using Foundry v12 then use Simple Calendar 2.4.17 - 2.4.18. If using Foundry v13, disable Simple Calendar and enable Simple Calendar Reborn 2.5.4. If both Simple Calendar 2.4.18 and Simple Calendar Reborn 2.5.4 are active at the same time. The legacy 2.4.18 module may/will (depending on module setup) throwing all of the `e.find is not a function (getSceneControlButtons)` and `cannot read properties of undefined (reading 'find') (createJournalDirectory)` crashes—and because both write to `window.SimpleCalendar`, leaving the old one enabled can overwrite Reborn's API.
+- **Foundry VTT v12:** Enable **Simple Calendar** (`2.4.17–2.4.18`) and leave **Simple Calendar Reborn** disabled.
+- **Foundry VTT v13:** Disable legacy **Simple Calendar** (`2.4.18`) and enable **Simple Calendar Reborn** (`2.5.4`).
 
-If both modules are required to be activated. Verify upon loading by pressing F12 Console and confirm there are no `[Detected 1 package: foundrvtt-simple-calendar(2.4.18)]` errors and that Simple Calendar Reborn's main window opens normally. 
+Running both `2.4.18` and `2.5.4` simultaneously on Foundry v13 can cause legacy `2.4.18` to throw `e.find is not a function` (`getSceneControlButtons`) and `Cannot read properties of undefined (reading 'find')` (`createJournalDirectory`) errors—and because both write to `window.SimpleCalendar`, leaving the old module active can overwrite Reborn's API.
+
+If your world requires both modules to be active, press **F12** after loading and confirm there are no `[Detected 1 package: foundryvtt-simple-calendar(2.4.18)]` errors and that Simple Calendar Reborn's main window opens normally. 
 
 ## Features
 
@@ -64,7 +66,7 @@ R.E.O. can be called with or without a membership.
 - By default, an active R.E.O. membership uses a `1d6+2` response roll and an uncovered/Cash Call request uses `1d6+3`.
 - Membership, Cash Call, transport, and hospital fees are not deducted by this module; they remain governed by the R.E.O. policy Item and the GM.
 
-Lifestyle detection follows Diner™ Manager when it is installed and recognizes a higher valid result from Holophone's compatibility detector when another module stores lifestyles as `owned`. The built-in detector accepts the core food/housing names, decorative prefixes, Datapool Lifestyles naming, monthly amounts in an Item name or description, and conservatively marked custom food/housing lifestyles. The old actor-level lifestyle block is not used because it may be stale.
+Lifestyle detection follows Diner Manager when it is installed and recognizes a higher valid result from Holophone's compatibility detector when another module stores lifestyles as `owned`. The built-in detector accepts the core food/housing names, decorative prefixes, Datapool Lifestyles naming, monthly amounts in an Item name or description, and conservatively marked custom food/housing lifestyles. The old actor-level lifestyle block is not used because it may be stale.
 
 The GM can enable **Skip lifestyle check** in the Emergency Services panel. While enabled, the module does not inspect food or housing and R.E.O. uses its flat **5eb** call fee. Trauma Team membership gating is unchanged. The choice is saved for the world until the GM turns it off.
 
@@ -96,10 +98,10 @@ Tier matching is case-insensitive and ignores decorative prefixes, the recognize
 
 1. Extract the ZIP into Foundry's `Data/modules` folder.
 2. Confirm the resulting path is `Data/modules/holophone/module.json`.
-3. Enable **Holophone/Agent Messenger™** in the world.
+3. Enable **Holophone/Agent Messenger** in the world.
 4. Reload the world once.
 
-The active GM receives a **Holophone/Agent Messenger™** launcher Macro automatically.
+The active GM receives a **Holophone/Agent Messenger** launcher Macro automatically.
 Its icon uses `systems/cyberpunk-red-core/icons/compendium/gear/agent.svg`. Existing official launcher Macros are updated in place when the module starts, preserving their command and hotbar assignment.
 
 Manual launcher command:
@@ -148,6 +150,14 @@ game.holophone.getChatClock();
 - Private GM-to-player NPC or alias messages still add that sender to the receiving players' recent contacts.
 - Transfer deposits sent to another player are delivered as a one-time private Apply button. Applied transaction receipts are recorded on the recipient actor to prevent repeat clicks.
 
+## Credits and Asset Notice
+
+Created by Lt Atlas for Cyberpunk RED on Foundry VTT, with development assistance from AI.
+
+The bundled terminal icon uses the human-authored Lucide **Circle User Round** icon under the ISC License and is recolored at runtime for the active Holophone/Agent era for presentation purposes. Full attribution and the license text are included in `THIRD_PARTY_NOTICES.md` in [asset](https://github.com/LtAtasEDO/Holophone-Messenger/tree/main/assets) folder.
+
+This project is unofficial fan tooling and is not affiliated with R. Talsorian Games, Foundry Gaming LLC, or CD PROJEKT RED.
+
 ## Legal / Homebrew Content Policy
 
 This is unofficial homebrew content for use with Cyberpunk RED.
@@ -157,11 +167,3 @@ This project is provided free of charge under the R. Talsorian Games Homebrew Co
 Holophone/Agent Messenger for use with Cyberpunk RED is unofficial content provided under the Homebrew Content Policy of R. Talsorian Games and is not approved or endorsed by RTG. This content references materials that are the property of R. Talsorian Games and its licensees.
 
 Cyberpunk RED and related properties are the property of R. Talsorian Games and their respective licensees.
-
-## Credits and Asset Notice
-
-Created by Lt Atlas for Cyberpunk RED on Foundry VTT, with development assistance from AI.
-
-The bundled terminal icon uses the human-authored Lucide **Circle User Round** icon under the ISC License and is recolored at runtime for the active Holophone/Agent era for presentation purposes. Full attribution and the license text are included in `THIRD_PARTY_NOTICES.md` in [asset](https://github.com/LtAtasEDO/Holophone-Messenger/tree/main/assets) folder.
-
-This project is unofficial fan tooling and is not affiliated with R. Talsorian Games, Foundry Gaming LLC, or CD PROJEKT RED.
