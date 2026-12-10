@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.2
+
+- Gated `DialogV2` usage to Foundry VTT v13+ (`game.release.generation >= 13`) so Foundry v12 uses native V1 `Dialog` cleanly without hitting v12's early `DialogV2` layout/callback quirks.
+- Updated the **2045 RED** theme across dialogs and chat cards (Agent direct messages, Ziggurat broadcasts, Emergency dispatches, and deposit cards) to match the suite's neutral dark slate (`#0F1519` / `#1B1F21`), crimson (`#E64539`), and steel-grey (`#888888` / `#B4BABE`) palette with zero yellow clash.
+- Removed trademark symbols from `module.json`, the launcher Macro (renaming existing `Holophone/Agent Messenger™` world macros cleanly in place), `extras/fvtt-Macro-holophone-agent-messenger.json`, and `README.md`.
+- Cleaned up `README.md` compatibility table and Simple Calendar Reborn guidance.
+
 ## 1.9.1
 
 - Added Foundry VTT v13 (verified 13.351) and Cyberpunk RED Core 0.93.0 compatibility while preserving Foundry v12 support.
