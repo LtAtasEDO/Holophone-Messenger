@@ -1,8 +1,8 @@
 {
   "id": "holophone",
-  "title": "Holophone/Agent Messenger™",
+  "title": "Holophone/Agent Messenger",
   "description": "A Cyberpunk RED Holophone/Agent messenger with themed direct-message cards, GM-curated PC/NPC contacts, calendar-aware timestamps, role-aware whispers, eb transactions, configurable emergency response calls, and CitiNet/Ziggurat broadcasts.",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "authors": [
     {
       "name": "Lt Atlas"
@@ -50,6 +50,6 @@
     "styles/holophone.css"
   ],
   "manifest": "https://github.com/LtAtasEDO/Holophone-Messenger/releases/latest/download/module.json",
-  "download": "https://github.com/LtAtasEDO/Holophone-Messenger/releases/download/1.9.1/module.zip",
+  "download": "https://github.com/LtAtasEDO/Holophone-Messenger/releases/download/1.9.2/module.zip",
   "readme": "README.md"
 }
