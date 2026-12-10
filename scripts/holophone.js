@@ -1,5 +1,5 @@
 const MODULE_ID = "holophone";
-const MODULE_VERSION = "1.9.1";
+const MODULE_VERSION = "1.9.2";
 const PREF_FLAG = "icMessengerPrefs.v2";
 const RECEIPT_FLAG = "transactionReceipts";
 const PLAYER_CONTACT_FLAG = "playerContactBook.v1";
@@ -979,8 +979,9 @@ async function postDepositRequest({ actorName, actorUuid, ownerUserIds = [], del
   const receiptId = makeId(24);
   const direction = delta >= 0 ? "Credit" : "Debit";
   const clock = currentChatClock();
+  const era2045 = game.settings.get(MODULE_ID, "era2045");
   const content = `
-    <div class="holophone-chat-card" style="--holophone-accent:${currentAccent()}">
+    <div class="holophone-chat-card" data-holophone-era="${era2045 ? "2045" : "2077"}" style="--holophone-accent:${era2045 ? ERA_2045 : ERA_2077}">
       <div class="holophone-chat-title">Incoming ${esc(currentTerm())} Transaction</div>
       <div><b>${esc(reason)}</b></div>
       <div><b>${direction}:</b> ${Math.abs(Math.trunc(delta))}eb</div>
@@ -1078,8 +1079,9 @@ function emergencySpeaker(actor) {
 
 function emergencyCard({ service, actor, coverage, eta, formula, feeText, details = "", clock = currentChatClock() }) {
   const location = canvas.scene?.name ?? "Unknown location";
+  const era2045 = game.settings.get(MODULE_ID, "era2045");
   return `
-    <div class="holophone-chat-card holophone-emergency-card" style="--holophone-accent:${currentAccent()}">
+    <div class="holophone-chat-card holophone-emergency-card" data-holophone-era="${era2045 ? "2045" : "2077"}" style="--holophone-accent:${era2045 ? ERA_2045 : ERA_2077}">
       <div class="holophone-chat-kicker">EMERGENCY DISPATCH REQUEST</div>
       <div class="holophone-chat-title">${esc(service)}</div>
       <div class="holophone-chat-grid">
@@ -1098,7 +1100,7 @@ function networkCard({ headline = "", message = "", era2045 = game.settings.get(
   const identity = networkIdentity(era2045);
   const safeMessage = esc(message).replace(/\r\n|\r|\n/g, "<br>");
   return `
-    <div class="holophone-chat-card holophone-network-card" style="--holophone-accent:${era2045 ? ERA_2045 : ERA_2077}">
+    <div class="holophone-chat-card holophone-network-card" data-holophone-era="${era2045 ? "2045" : "2077"}" style="--holophone-accent:${era2045 ? ERA_2045 : ERA_2077}">
       <div class="holophone-network-scanline"></div>
       <div class="holophone-chat-kicker"><i class="fas fa-tower-broadcast"></i> ${esc(identity.kicker)}</div>
       <div class="holophone-chat-title">${esc(String(headline).trim() || identity.defaultHeadline)}</div>
@@ -1130,7 +1132,7 @@ function messengerCard({
   const accent = era2045 ? ERA_2045 : ERA_2077;
   const footer = era2045 ? "AGENT DIRECT FEED // NIGHT CITY" : "HOLOPHONE DIRECT FEED // NIGHT CITY";
   return `
-    <div class="holophone-chat-card holophone-network-card holophone-message-card" style="--holophone-accent:${accent}">
+    <div class="holophone-chat-card holophone-network-card holophone-message-card" data-holophone-era="${era2045 ? "2045" : "2077"}" style="--holophone-accent:${accent}">
       <div class="holophone-network-scanline"></div>
       <div class="holophone-chat-kicker"><i class="fas fa-comment-dots"></i> ${esc(term.toUpperCase())} // DIRECT MESSAGE</div>
       <div class="holophone-message-heading">
@@ -2101,7 +2103,7 @@ function openHolophoneDialog({
   onRender = null,
   onClose = null
 }) {
-  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  const DialogV2 = Number(game.release?.generation ?? 12) >= 13 ? foundry?.applications?.api?.DialogV2 : null;
 
   const guardButtons = (root) => {
     for (const btn of root.querySelectorAll("button:not([type])")) btn.type = "button";
@@ -2167,7 +2169,7 @@ function openHolophoneDialog({
 }
 
 async function confirmHolophoneAction({ title, content }) {
-  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  const DialogV2 = Number(game.release?.generation ?? 12) >= 13 ? foundry?.applications?.api?.DialogV2 : null;
   if (DialogV2?.confirm) {
     return Boolean(await DialogV2.confirm({
       window: { title },
@@ -2725,10 +2727,14 @@ async function ensureWorldMacro() {
   const activeGM = game.users.activeGM;
   if (activeGM && activeGM.id !== game.user.id) return;
 
+  const macroName = "Holophone/Agent Messenger";
+  const legacyMacroName = "Holophone/Agent Messenger\u2122";
   const existing = game.macros.find((macro) => macro.getFlag(MODULE_ID, "launcher") === true)
-    ?? game.macros.getName("Holophone/Agent Messenger™");
+    ?? game.macros.getName(macroName)
+    ?? game.macros.getName(legacyMacroName);
   if (existing) {
     const update = {};
+    if (existing.name === legacyMacroName) update.name = macroName;
     if (existing.img !== LAUNCHER_ICON) update.img = LAUNCHER_ICON;
     if (existing.getFlag(MODULE_ID, "launcher") !== true) update[`flags.${MODULE_ID}.launcher`] = true;
     if (Object.keys(update).length) await existing.update(update);
@@ -2736,7 +2742,7 @@ async function ensureWorldMacro() {
   }
 
   return Macro.create({
-    name: "Holophone/Agent Messenger™",
+    name: macroName,
     type: "script",
     scope: "global",
     img: LAUNCHER_ICON,
